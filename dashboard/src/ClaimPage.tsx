@@ -2,6 +2,8 @@ import type { Claim, Policy } from "./api";
 import { DECISION_LABEL, money, titleCase } from "./format";
 import { useApi } from "./hooks";
 import { StatusBadge } from "./Queue";
+import { SignOff } from "./SignOff";
+import { Steps } from "./Steps";
 
 function Decision({ claim }: Readonly<{ claim: Claim }>) {
   if (!claim.decision) {
@@ -52,7 +54,11 @@ function PolicyPanel({ policy }: Readonly<{ policy: Policy }>) {
 }
 
 export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
-  const { data: claim, failed } = useApi<Claim>(`/api/claims/${claimId}`, 3000);
+  const {
+    data: claim,
+    failed,
+    reload,
+  } = useApi<Claim>(`/api/claims/${claimId}`, 3000);
   const { data: policy } = useApi<Policy>(
     claim ? `/api/policies/${claim.policy_id}` : null,
   );
@@ -70,10 +76,14 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
         </h2>
         <StatusBadge status={claim.status} />
       </header>
+      {claim.status === "waiting_for_sign_off" ? (
+        <SignOff claim={claim} onDone={reload} />
+      ) : null}
       <section className="panel">
         <h3>Decision</h3>
         <Decision claim={claim} />
       </section>
+      <Steps claim={claim} />
       <section className="panel">
         <h3>The claim</h3>
         <p>

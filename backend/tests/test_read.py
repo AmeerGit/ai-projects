@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -80,3 +81,9 @@ def test_every_operation_is_documented_and_has_no_optional_inputs():
     for name, schema in spec["components"]["schemas"].items():
         if name.endswith("In"):
             assert set(schema["properties"]) == set(schema["required"]), name
+
+
+def test_a_connection_can_move_between_threads():
+    conn = connect()
+    with ThreadPoolExecutor(1) as pool:
+        assert pool.submit(conn.execute, "SELECT 1").result().fetchone()[0] == 1

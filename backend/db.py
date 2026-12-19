@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -35,13 +36,22 @@ CREATE TABLE IF NOT EXISTS steps (
 """
 
 
+ready: set[str] = set()
+lock = threading.Lock()
+
+
 def connect() -> sqlite3.Connection:
-    """Open the database named by UNDERCOVER_DB, creating and seeding it if needed."""
-    conn = sqlite3.connect(os.getenv("UNDERCOVER_DB", "undercover.db"))
+    """Open the database named by UNDERCOVER_DB, creating and seeding it once."""
+    path = os.getenv("UNDERCOVER_DB", "undercover.db")
+    conn = sqlite3.connect(path, timeout=30, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.executescript(SCHEMA)
-    if conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0] == 0:
-        seed(conn)
+    with lock:
+        if path not in ready:
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.executescript(SCHEMA)
+            if conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0] == 0:
+                seed(conn)
+            ready.add(path)
     return conn
 
 

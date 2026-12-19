@@ -1,5 +1,6 @@
 import "./styles.css";
 import { ClaimPage } from "./ClaimPage";
+import { Instructions } from "./Instructions";
 import { useHash } from "./hooks";
 import { Queue } from "./Queue";
 
@@ -11,8 +12,11 @@ export function App() {
       <nav>
         <h1>UnderCover</h1>
         <a href="#/">Claims</a>
+        <a href="#/instructions">Instructions</a>
       </nav>
-      {claimId ? <ClaimPage key={claimId} claimId={claimId} /> : <Queue />}
+      {claimId ? <ClaimPage key={claimId} claimId={claimId} /> : null}
+      {hash === "#/instructions" ? <Instructions /> : null}
+      {claimId || hash === "#/instructions" ? null : <Queue />}
     </main>
   );
 }

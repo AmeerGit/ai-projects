@@ -1,4 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { claim, policy, stubFetch, summary } from "./fixtures";
@@ -83,4 +89,99 @@ it("says when a claim is not found", async () => {
   expect(
     await screen.findByText("Claim CLM-9999 was not found."),
   ).toBeDefined();
+});
+
+it("shows the agent's steps", async () => {
+  window.location.hash = "#/claims/CLM-1001";
+  stubFetch({
+    "/api/claims/CLM-1001": claim,
+    "/api/policies/POL-2001": policy,
+    "/api/claims/CLM-1001/steps": [
+      { id: 1, kind: "tool_call", content: "get_claim()", created_at: "t" },
+      { id: 2, kind: "message", content: "All done.", created_at: "t" },
+    ],
+  });
+  render(<App />);
+  expect(await screen.findByText("get_claim()")).toBeDefined();
+  expect(screen.getByText("All done.")).toBeDefined();
+});
+
+it("lets a handler sign off a payout waiting for sign-off", async () => {
+  window.location.hash = "#/claims/CLM-1001";
+  const fetchMock = stubFetch({
+    "/api/claims/CLM-1001": {
+      ...claim,
+      status: "waiting_for_sign_off",
+      decision: "approve",
+      payout: 1800,
+    },
+    "/api/policies/POL-2001": policy,
+    "/api/claims/CLM-1001/steps": [],
+    "/api/handlers": [
+      {
+        handler_id: "HND-01",
+        name: "Dana Whitfield",
+        role: "Senior",
+        can_approve_over_limit: true,
+      },
+      {
+        handler_id: "HND-02",
+        name: "Sam Lee",
+        role: "Trainee",
+        can_approve_over_limit: false,
+      },
+    ],
+    "/api/claims/CLM-1001/sign-off": claim,
+  });
+  render(<App />);
+  expect(await screen.findByText("Dana Whitfield")).toBeDefined();
+  expect(screen.queryByText("Sam Lee")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Sign off and pay" }));
+  await waitFor(() => {
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/claims/CLM-1001/sign-off",
+      expect.objectContaining({
+        body: JSON.stringify({ handler_id: "HND-01" }),
+      }),
+    );
+  });
+});
+
+it("reports a sign-off that fails", async () => {
+  window.location.hash = "#/claims/CLM-1001";
+  stubFetch({
+    "/api/claims/CLM-1001": {
+      ...claim,
+      status: "waiting_for_sign_off",
+      payout: 1800,
+    },
+    "/api/policies/POL-2001": policy,
+    "/api/claims/CLM-1001/steps": [],
+    "/api/handlers": [
+      {
+        handler_id: "HND-01",
+        name: "Dana Whitfield",
+        role: "Senior",
+        can_approve_over_limit: true,
+      },
+    ],
+  });
+  render(<App />);
+  fireEvent.change(await screen.findByRole("combobox"), {
+    target: { value: "HND-01" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Sign off and pay" }));
+  expect(
+    await screen.findByText("The sign-off did not go through."),
+  ).toBeDefined();
+});
+
+it("shows the agent's instructions, read only", async () => {
+  window.location.hash = "#/instructions";
+  stubFetch({ "/api/instructions": { text: "You are the UnderCover Agent." } });
+  render(<App />);
+  expect(
+    await screen.findByText("You are the UnderCover Agent."),
+  ).toBeDefined();
+  expect(screen.queryByRole("textbox")).toBeNull();
 });

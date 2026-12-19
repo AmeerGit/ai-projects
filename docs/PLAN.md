@@ -110,12 +110,12 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 
 **Builds:** the step timeline on the claim view, which polls `list_steps` every 2 seconds while the claim is `in_progress`. It also builds a sign-off panel for claims `waiting_for_sign_off`, where you pick a handler and confirm, and a read-only Instructions view. Playwright end-to-end tests drive these through the API, without a model, against a fresh database that `UNDERCOVER_DB` sets in `playwright.config.ts`.
 
-- [ ] An e2e test shows the queue with 25 waiting claims
-- [ ] An e2e test starts a claim and posts steps through the API, and the claim view shows them in order without a reload
-- [ ] An e2e test approves a claim for $1,800 through the API, sees Waiting for sign-off with no Pay action, signs off as Dana Whitfield, and sees Decided with the payment shown
-- [ ] An e2e test opens Instructions and sees the agent's instructions with no way to edit them
-- [ ] `npm run e2e` passes
-- [ ] Checked by eye in the browser in light and dark mode: no borders on one edge, no thin lines across the top, and amounts in `$1,250.00` format
+- [x] An e2e test shows the queue with 25 waiting claims
+- [x] An e2e test starts a claim and posts steps through the API, and the claim view shows them in order without a reload
+- [x] An e2e test approves a claim for $1,800 through the API, sees Waiting for sign-off with no Pay action, signs off as Dana Whitfield, and sees Decided with the payment shown
+- [x] An e2e test opens Instructions and sees the agent's instructions with no way to edit them
+- [x] `npm run e2e` passes
+- [x] Checked by eye in the browser in light and dark mode: no borders on one edge, no thin lines across the top, and amounts in `$1,250.00` format
 
 ## Phase 6: A live run and the handover
 

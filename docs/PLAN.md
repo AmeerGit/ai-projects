@@ -67,18 +67,18 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 
 **Why here:** the sign-off rule is the pilot's one hard business rule. Putting it in the backend with its own tests means the agent can't get around it, whatever the model does.
 
-- [ ] `start_claim` moves `waiting` to `in_progress`. Starting a claim in any other state returns 409
-- [ ] `record_decision` accepts only `approve`, `decline` or `refer`. An approval needs a payout above zero, and a decline or referral needs a payout of zero (otherwise 422)
-- [ ] A decline or referral moves the claim to `decided`
-- [ ] An approval of $1,000 or less stays `in_progress` until `pay_claim` with the same amount, then becomes `decided` with a payment record
-- [ ] An approval over $1,000 moves the claim to `waiting_for_sign_off`
-- [ ] `pay_claim` on a claim waiting for sign-off returns 403 and records no payment. A test proves this
-- [ ] `pay_claim` with an amount other than the approved payout returns 409
-- [ ] `sign_off_claim` with a handler who has `can_approve_over_limit` releases the payment and moves the claim to `decided`. An unknown handler returns 404
-- [ ] A second `pay_claim` on a paid claim returns 409, so there are no double payments
-- [ ] `add_step` stores steps in order, and `list_steps` returns them with timestamps
-- [ ] `GET /api/instructions` returns the instructions text
-- [ ] `uv run pytest backend` passes with coverage at or above 80%
+- [x] `start_claim` moves `waiting` to `in_progress`. Starting a claim in any other state returns 409
+- [x] `record_decision` accepts only `approve`, `decline` or `refer`. An approval needs a payout above zero, and a decline or referral needs a payout of zero (otherwise 422)
+- [x] A decline or referral moves the claim to `decided`
+- [x] An approval of $1,000 or less stays `in_progress` until `pay_claim` with the same amount, then becomes `decided` with a payment record
+- [x] An approval over $1,000 moves the claim to `waiting_for_sign_off`
+- [x] `pay_claim` on a claim waiting for sign-off returns 403 and records no payment. A test proves this
+- [x] `pay_claim` with an amount other than the approved payout returns 409
+- [x] `sign_off_claim` with a handler who has `can_approve_over_limit` releases the payment and moves the claim to `decided`. An unknown handler returns 404
+- [x] A second `pay_claim` on a paid claim returns 409, so there are no double payments
+- [x] `add_step` stores steps in order, and `list_steps` returns them with timestamps
+- [x] `GET /api/instructions` returns the instructions text
+- [x] `uv run pytest backend` passes with coverage at or above 80%
 
 ## Phase 3: The UnderCover Agent
 

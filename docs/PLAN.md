@@ -100,11 +100,11 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 
 **Builds:** the dashboard in UnderCover's brand (Instrument Sans, Instrument Serif and JetBrains Mono, with the `BRAND.md` palette and light and dark surfaces). The queue view lists every claim with its id, summary, type, amount and a state badge. The four states use Sea Green, Marigold, Coral and Cerulean. The claim view shows the story, items, documents, policy, the agent's decision, its payout, its reasons and the policy section. It uses a small typed API client in `dashboard/src/api.ts` and a URL hash (`#/claims/CLM-1001`) for navigation.
 
-- [ ] `npx vitest run --root dashboard --coverage` passes with statements at or above 80%, with component tests on stubbed `fetch`
-- [ ] `tsc` passes in strict mode with no `any`. ESLint and Prettier are clean
-- [ ] In the browser (Playwright MCP), `http://localhost:5173` shows the queue with 25 claims, all marked Waiting
-- [ ] Clicking a claim opens its full view. Going back returns to the queue
-- [ ] A claim decided through the API shows its decision, its payout formatted as `$420.00`, its reasons and its policy section
+- [x] `npx vitest run --root dashboard --coverage` passes with statements at or above 80%, with component tests on stubbed `fetch`
+- [x] `tsc` passes in strict mode with no `any`. ESLint and Prettier are clean
+- [x] In the browser (Playwright MCP), `http://localhost:5173` shows the queue with 25 claims, all marked Waiting
+- [x] Clicking a claim opens its full view. Going back returns to the queue
+- [x] A claim decided through the API shows its decision, its payout formatted as `$420.00`, its reasons and its policy section
 
 ## Phase 5: Dashboard, live steps, sign-off and instructions
 

@@ -125,8 +125,10 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 
 - [ ] With `npm run dev` running, `uv run -m agent CLM-1001` finishes with a decision. The dashboard shows its steps as they happen, then the decision with reasons and a policy section
 - [ ] `uv run -m agent` works the rest of the waiting queue without errors. Any claim over $1,000 that it approves waits for sign-off with no payment
-- [ ] `docs/STATUS.md` lists what's built and the commands: `npm run dev`, `uv run -m agent`, `uv run -m agent CLM-1001`, `npm run check`, and how to reset the database
-- [ ] `npm run check` passes in full
+- [x] `docs/STATUS.md` lists what's built and the commands: `npm run dev`, `uv run -m agent`, `uv run -m agent CLM-1001`, `npm run check`, and how to reset the database
+- [x] `npm run check` passes in full
+
+**Live run, 2026-12-19:** not complete. `uv run -m agent CLM-1001` on the default model read the claim, recovered from its own wrong customer id (the API returned a 404 and the agent retried), and recorded an approval of $420.00 with reasons and policy sections, with every step in the dashboard. OpenRouter then refused the next call with a 402 (the account's in-flight credit budget), so the claim was left in progress and unpaid. A rerun with `MODEL_NAME=openrouter/free` stalled after its first call and was stopped. The two live-run criteria above stay unticked until a run finishes.
 
 ---
 

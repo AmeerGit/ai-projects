@@ -15,3 +15,10 @@
 - `uv run -m agent CLM-1001`: work one claim
 - `npm run check`: every check
 - `UNDERCOVER_DB`: the SQLite file, `undercover.db` by default. Delete it to reset the queue.
+
+## Known limits
+
+- If the agent fails partway (for example the model API refuses a call), the claim stays in progress and cannot be started again. Stop the backend and delete the database file to reset the queue.
+- The agent has no timeout on model calls, so a stalled model call stalls the run.
+- Live runs against the real model are not yet complete: see the note under Phase 6 in `docs/PLAN.md`.
+- Playwright and the dev servers need to bind local ports. The end-to-end tests use ports 8100 and 5174 so they do not clash with `npm run dev`.

@@ -88,13 +88,13 @@ Every operation has an `operation_id`, a one-line docstring and no optional inpu
 
 **Why this way:** keeping the tools close to the API means the backend's rules still apply to anything the agent does. Streaming lets the dashboard show steps while the agent works, not only after it finishes.
 
-- [ ] `uv run pytest agent` passes. Tests use a stub model and a `TestClient` backend, and never call a real model
-- [ ] A stub run on CLM-1001 that approves $420 and pays ends with the claim `decided`, a payment of $420, and steps recorded for each tool call
-- [ ] A stub run that approves over $1,000 and then calls `pay_claim` ends with the claim `waiting_for_sign_off` and no payment. The tool returns the 403 message to the agent instead of crashing
-- [ ] A stub run that declines ends `decided` with no payment
-- [ ] A test shows the CLI with no argument works only `waiting` claims, in queue order, each with its own thread id
-- [ ] `MODEL_NAME` still overrides the default model (the existing test is kept)
-- [ ] No module in `agent/` reads files from `data/`. A test checks this
+- [x] `uv run pytest agent` passes. Tests use a stub model and a `TestClient` backend, and never call a real model
+- [x] A stub run on CLM-1001 that approves $420 and pays ends with the claim `decided`, a payment of $420, and steps recorded for each tool call
+- [x] A stub run that approves over $1,000 and then calls `pay_claim` ends with the claim `waiting_for_sign_off` and no payment. The tool returns the 403 message to the agent instead of crashing
+- [x] A stub run that declines ends `decided` with no payment
+- [x] A test shows the CLI with no argument works only `waiting` claims, in queue order, each with its own thread id
+- [x] `MODEL_NAME` still overrides the default model (the existing test is kept)
+- [x] No module in `agent/` reads files from `data/`. A test checks this
 
 ## Phase 4: Dashboard, the queue and the claim
 
